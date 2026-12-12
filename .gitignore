@@ -7,3 +7,6 @@ engine/
 
 # Where the board is on this computer's screen
 board.json
+
+# What your pieces look like, learned from your own board
+pieces.npz

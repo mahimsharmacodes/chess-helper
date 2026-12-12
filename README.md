@@ -32,35 +32,49 @@ You need 64-bit Windows 10 or 11 and [Python](https://www.python.org/downloads/)
 
 1. Open a new game in your browser, with the whole board visible.
 2. Double-click `start.bat` and place its window beside the board, not on top of it.
-3. The first time, point out the board. Don't click it, just hover and press Enter:
-   - the middle of the **top-left square**, then Enter
-   - the middle of the **bottom-right square**, then Enter
 
-You are always the side at the bottom of the board. Start the helper at the beginning of
-the game, with at most one move played. It notices takebacks and new games by itself.
+That's it. The helper finds the board by itself, and finds it again if you move, resize
+or zoom the window. You are the side at the bottom of the board when it starts.
 Press Ctrl+C to stop.
+
+The first time you use a new piece style, start at the beginning of a game so it can
+learn what the pieces look like. After that it can also join a game halfway.
 
 | Option | What it does |
 |---|---|
-| `start.bat --setup` | Point out the board again after moving it, zooming or changing site |
 | `start.bat --time 3` | Think longer per move (default: 1 second) |
 | `start.bat --fen "..."` | Start from a later position |
+| `start.bat --setup` | Point out the board by hand, if it can't be found |
+
+## What it copes with
+
+- The board moving, changing size or going to another monitor
+- The board being covered for a while, even if moves were played meanwhile
+- Takebacks, new games, and turning the board around
+- Changing the board or piece style during a game
 
 ## How it works
 
-1. **Capture:** takes a screenshot of the board area several times a second and waits
-   until nothing is moving.
+1. **Find:** searches the screen for evenly spaced lines with a light/dark checker
+   pattern between them, and keeps checking that the board is still there.
 2. **Learn:** the starting position is known, so it learns what each piece looks like
-   from your own board. That lets it adapt to different piece styles and colours.
-3. **Follow:** searches for the legal moves that explain what changed, which covers
-   castling, en passant and promotion.
+   from your own board.
+3. **Follow:** searches for the legal moves that explain what changed. If nothing does,
+   it reads the whole position from the screen again.
 4. **Advise:** sends the position to Stockfish and prints the best move.
+
+| File | Contents |
+|---|---|
+| `chess_helper.py` | The program: screen capture, engine and output |
+| `vision.py` | Finding the board and recognising pieces |
+| `game.py` | Following the game and recovering when moves are missed |
 
 ## Limits
 
-- 2D boards only, and the board and piece style must stay the same during a game.
-- If three moves are played almost at once, it can lose track of whose turn it is.
-  Restart it with `--fen` and the current position.
+- 2D boards only, at least about 180 pixels wide, and the whole board must be visible.
+- If several boards are on screen, it follows the biggest one.
+- After reading a position from scratch it can't know earlier moves, so it may be wrong
+  about castling rights. If it can't tell whose turn it is, it assumes it's yours.
 
 ## Tests
 
