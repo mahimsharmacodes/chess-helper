@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+
+# Downloaded by setup.ps1
+engine/
+
+# Where the board is on this computer's screen
+board.json
